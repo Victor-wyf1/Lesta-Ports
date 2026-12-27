@@ -8,12 +8,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly:System.Reflection.AssemblyVersion("2.1.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("2.1.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("2.2.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Lesta Ports Community Installer")]
 class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
- const string AL="AL-All-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
+ const string Dorm="AzurDorm-Static-8873943.zip", AL="AL-All-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
  const long Block=384L*1024*1024;
  static string cache=AppDomain.CurrentDomain.BaseDirectory;
  static Dictionary<string,string> hashes=new Dictionary<string,string>();
@@ -47,7 +47,7 @@ class Ports {
   throw new IOException();
  }
  static string Download(string name){
-  if(name==Table||name==AL)return Fetch(name);
+  if(name==Dorm||name==Table||name==AL)return Fetch(name);
   string zip=Path.Combine(cache,Pack),partial=zip+".partial";
   if(Valid(zip,Pack))return zip;
   if(File.Exists(zip))throw new IOException("完整包校验失败，请移走后重试 "+zip);
@@ -93,7 +93,7 @@ class Ports {
  static void Closed(){if(System.Diagnostics.Process.GetProcessesByName("Korabli64").Length>0)throw new IOException("请完全退出莱服后重试。");}
  static void Install(string root,string name,string zip){
   Closed();
-  string label=name==AL?"AL":name==Pack?"Ports12":"Table";
+  string label=name==AL?"AL":name==Pack?"Ports12":name==Dorm?"Dorm":"Table";
   string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
   bool upgrade=name==AL && File.Exists(log);
   if(!upgrade && File.Exists(log))throw new IOException("已存在安装记录。如需重装请先卸载本组件。");
@@ -150,7 +150,7 @@ class Ports {
  }
  static void Remove(string root,string name){
   Closed();
-  string label=name==AL?"AL":name==Pack?"Ports12":"Table";
+  string label=name==AL?"AL":name==Pack?"Ports12":name==Dorm?"Dorm":"Table";
   string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
   if(!File.Exists(log))throw new IOException("没有本工具生成的安装记录，未删除任何文件。");
   var allowed=new HashSet<string>(FileLines(label));
@@ -184,7 +184,7 @@ class Ports {
   return build;
  }
 
- static readonly string[] titles="愚人节 干船坞 敦刻尔克 汉堡 百慕大 意大利 伦敦 马赛 纽约 里约热内卢 鹿特丹 Twitch 设计师工台".Split(' ');
+ static readonly string[] titles="愚人节 干船坞 敦刻尔克 汉堡 百慕大 意大利 伦敦 马赛 纽约 里约热内卢 鹿特丹 Twitch 设计师工台 碧蓝航线宿舍".Split(' ');
  sealed class Item {
   public long off; public int len,mask; public string line,path;
   public Item(string l){var a=l.Split(new[]{' '},4);off=long.Parse(a[0]);len=int.Parse(a[1]);mask=int.Parse(a[2]);line=a[3];path=line.Substring(66);}
@@ -310,7 +310,7 @@ class Ports {
    return zip;
   }finally{foreach(var x in todo)File.Delete(Path.Combine(stage,x.off.ToString()));Directory.Delete(stage);}
  }
- static CheckBox[] boxes=new CheckBox[13];
+ static CheckBox[] boxes=new CheckBox[14];
  static int Selection(){int mask=0;for(int i=0;i<boxes.Length;i++)if(boxes[i].Checked)mask|=1<<i;return mask;}
  sealed class Window:Form { public Window(){DoubleBuffered=true;ResizeRedraw=true;} }
  static Button Btn(string text,int x,int y,int w,Action call){
@@ -355,17 +355,21 @@ class Ports {
      Closed();
      if(name==Pack){
       if((selection&4095)!=0)Change(root,selection&4095,remove);
-      if((selection&4096)!=0){
+      for(int slot=12;slot<titles.Length;slot++){
+       if((selection&(1<<slot))==0)continue;
+       string package=slot==12?Table:Dorm;
+       string label=slot==12?"Table":"Dorm";
+       string title=titles[slot];
        Closed();
        if(build!=SelectBuild(dir))throw new IOException("版本已改变，请重新选择。");
-       string record=Safe(root,"LestaPorts-8873943-Table.txt");
+       string record=Safe(root,"LestaPorts-8873943-"+label+".txt");
        if(remove){
-        if(File.Exists(record))Remove(root,Table);else Console.WriteLine("设计师工台没有助手安装记录，已跳过。");
+        if(File.Exists(record))Remove(root,package);else Console.WriteLine(title+"没有助手安装记录，已跳过。");
        }else if(!File.Exists(record)){
-        string file=Download(Table);Closed();
+        string file=Download(package);Closed();
         if(build!=SelectBuild(dir))throw new IOException("版本已改变，请重新选择。");
-        Directory.CreateDirectory(root);Install(root,Table,file);
-       }else Console.WriteLine("设计师工台已有安装记录，已跳过。");
+        Directory.CreateDirectory(root);Install(root,package,file);
+       }else Console.WriteLine(title+"已有安装记录，已跳过。");
       }
      }else if(name==AL)Change(root,1,remove,ships);else if(remove)Remove(root,name);
      else{
@@ -373,7 +377,7 @@ class Ports {
       if(build!=SelectBuild(dir))throw new IOException("客户端版本发生变化，请重试。");
       Directory.CreateDirectory(root);Install(root,name,zip);
      }
-    }catch(Exception ex){error=(name==Pack&&(selection&4096)!=0&&(selection&4095)!=0?"港口与工台分步处理，已完成的操作会保留。\n":"")+ex.Message;}
+    }catch(Exception ex){error=(name==Pack&&(selection&12288)!=0&&(selection&(selection-1))!=0?"多个港口分步处理，已完成的操作会保留。\n":"")+ex.Message;}
     win.BeginInvoke((Action)(()=>{
      busy=false;busyTabs.Enabled=true;
      if(error!=null){status.Text="操作停止。"+error;MessageBox.Show(win,error,"操作停止");}
@@ -397,11 +401,11 @@ class Ports {
   Form splash=null;
   try{
    bool first;
-   using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\VictorWyf1.LestaPorts.Choices.2.1",out first)){
+   using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\VictorWyf1.LestaPorts.Choices.2.2",out first)){
     if(!first){wake.Set();return;}
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
     Application.EnableVisualStyles();
-    splash=new Window{Text="莱服港口助手 v2.1",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
+    splash=new Window{Text="莱服港口助手 v2.2",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
     splash.Controls.Add(new Label{Text="正在加载港口与 AL 涂装清单…",Left=22,Top=22,Width=334,Height=38,Font=new System.Drawing.Font("Microsoft YaHei UI",12)});
     splash.Controls.Add(new ProgressBar{Left=22,Top=71,Width=326,Height=8,Style=ProgressBarStyle.Marquee});
     splash.Show();splash.Refresh();
@@ -412,7 +416,7 @@ class Ports {
    }
   }catch(Exception e){
    if(splash!=null&&!splash.IsDisposed)splash.Dispose();
-   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.1 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
+   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.2 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
   }finally{if(splash!=null&&!splash.IsDisposed)splash.Dispose();}
  }
  static void StartAssistant(Form splash,Timer timer){
@@ -420,30 +424,30 @@ class Ports {
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
    var navy=System.Drawing.Color.FromArgb(27,52,78);
    var blue=System.Drawing.Color.FromArgb(15,99,158);
-   win=new Window{Text="莱服港口助手 v2.1 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
+   win=new Window{Text="莱服港口助手 v2.2 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
    var tabs=new TabControl{Left=8,Top=8,Width=628,Height=530};
-   var tab=new TabPage("  港口  ·  13  "){BackColor=win.BackColor};
+   var tab=new TabPage("  港口  ·  14  "){BackColor=win.BackColor};
    var alTab=new TabPage("  AL 涂装  ·  51  "){BackColor=win.BackColor};
    tabs.TabPages.Add(tab);tabs.TabPages.Add(alTab);win.Controls.Add(tabs);
    bar=new Panel{Dock=DockStyle.Fill,BackColor=win.BackColor};tab.Controls.Add(bar);
    
    var portsPanel=bar;
-   var count=new Label{Left=22,Top=19,Width=300,Height=32,Font=new System.Drawing.Font("Microsoft YaHei UI",14,System.Drawing.FontStyle.Bold),Text="港口选择    0 / 13"};
+   var count=new Label{Left=22,Top=19,Width=300,Height=32,Font=new System.Drawing.Font("Microsoft YaHei UI",14,System.Drawing.FontStyle.Bold),Text="港口选择    0 / 14"};
    bar.Controls.Add(count);
    Btn("全选",398,14,92,()=>{foreach(var b in boxes)b.Checked=true;});
    Btn("清空",498,14,92,()=>{foreach(var b in boxes)b.Checked=false;});
    var items=Catalog();
-   for(int i=0;i<13;i++){
+   for(int i=0;i<14;i++){
     int x=22+(i/7)*288,y=65+(i%7)*34;
     var c=new CheckBox{Text=titles[i],Left=x,Top=y,Width=177,Height=32,Cursor=Cursors.Hand,BackColor=win.BackColor};
     boxes[i]=c;bar.Controls.Add(c);
-    c.CheckedChanged+=(sender,args)=>count.Text="港口选择    "+boxes.Count(v=>v!=null&&v.Checked)+" / 13";
-    long mb=i==12?250:items.Where(v=>(v.mask&(1<<i))!=0).Sum(v=>(long)v.len)/1000000;
+    c.CheckedChanged+=(sender,args)=>count.Text="港口选择    "+boxes.Count(v=>v!=null&&v.Checked)+" / 14";
+    long mb=i==13?14:i==12?250:items.Where(v=>(v.mask&(1<<i))!=0).Sum(v=>(long)v.len)/1000000;
     bar.Controls.Add(new Label{Text=mb+" MB",Left=x+175,Top=y,Width=87,Height=32,TextAlign=System.Drawing.ContentAlignment.MiddleRight,ForeColor=System.Drawing.Color.SlateGray});
    }
    var install=Btn("安装所选港口",22,318,276,()=>RunAction(1));install.BackColor=blue;install.ForeColor=System.Drawing.Color.White;install.FlatAppearance.BorderSize=0;
    Btn("卸载所选港口",310,318,280,()=>RunAction(2));
-   bar.Controls.Add(new Label{Text="未勾选的港口保持原状。共享资源只安装一次。\n单港大小为估算值。设计师工台可与其他港口一起勾选。",Left=22,Top=386,Width=558,Height=76});
+   bar.Controls.Add(new Label{Text="未勾选的港口保持原状。共享资源只安装一次。\n单港大小为估算值。碧蓝航线宿舍使用静态版，禁用动画，不含音乐补丁。",Left=22,Top=386,Width=558,Height=76});
    bar=new Panel{Dock=DockStyle.Fill,BackColor=win.BackColor};alTab.Controls.Add(bar);
    var n=new Label{Left=18,Top=17,Width=310,Height=30,Text="已选 0 / 51 个船体"};
    bar.Controls.Add(n);
