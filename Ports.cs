@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
- const string AL="AL-Skins-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
+ const string AL="AL-All-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
  const long Block=384L*1024*1024;
  static string cache=AppDomain.CurrentDomain.BaseDirectory;
  static Dictionary<string,string> hashes=new Dictionary<string,string>();
@@ -92,8 +92,17 @@ class Ports {
   Closed();
   string label=name==AL?"AL":name==Pack?"Ports12":"Table";
   string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
-  if(File.Exists(log))throw new IOException("已存在安装记录。如需重装请先卸载本组件。");
+  bool upgrade=name==AL && File.Exists(log);
+  if(!upgrade && File.Exists(log))throw new IOException("已存在安装记录。如需重装请先卸载本组件。");
   var list=new List<string>();
+  if(upgrade){
+   var allow=new HashSet<string>(FileLines(label));
+   foreach(string line in File.ReadAllLines(log)){
+    if(!allow.Contains(line))throw new IOException("旧版记录不匹配，未改动游戏。");
+    string file=Safe(root,line.Substring(66));
+    if(File.Exists(file)&&Hash(file)==line.Substring(0,64))list.Add(line);
+   }
+  }
   var missing=new List<ZipArchiveEntry>();
   var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   Console.WriteLine("正在检查文件冲突…");
@@ -124,13 +133,15 @@ class Ports {
       string digest=Hash(p);
       using(var a=e.Open())if(Hash(a)!=digest)throw new IOException("写入校验失败 "+p);
       list.Add(digest+"  "+rel);
-      if(list.Count%250==0)Console.Write("\r安装 {0}/{1}     ",list.Count,missing.Count);
+      if(made.Count%250==0)Console.Write("\r安装 {0}/{1}     ",made.Count,missing.Count);
      }
-     using(var f=new FileStream(log,FileMode.CreateNew,FileAccess.Write)){
-      made.Add(log);using(var writer=new StreamWriter(f))foreach(string s in list)writer.WriteLine(s);
+     string target=upgrade?log+"."+Guid.NewGuid().ToString("N")+".tmp":log;
+     using(var f=new FileStream(target,FileMode.CreateNew,FileAccess.Write)){
+      made.Add(target);using(var writer=new StreamWriter(f))foreach(string s in list)writer.WriteLine(s);
      }
+     if(upgrade)File.Replace(target,log,null);
     }catch{foreach(string p in made)try{File.Delete(p);}catch{}throw;}
-    Console.WriteLine("\n安装完成，新增 {0} 个文件。",list.Count);
+    Console.WriteLine("\n安装完成，新增 {0} 个文件。",missing.Count);
    }
   }
  }
@@ -191,6 +202,7 @@ class Ports {
    bool remove=op%2==0;
    if(cache.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("请把助手移到游戏目录外。");
    string msg=(remove?"卸载":"安装")+(name==AL?"AL 涂装":name==Pack?"12 港合集":"设计师工台")+"\n"+root;
+   if(!remove&&name==AL)msg+="\n预装全部可用涂装，包含尚未逐舰实测的贴图。信浓未启用。";
    if(!remove&&version!="8873943")msg+="\n资源仅针对 8873943，当前版本未验证，有闪退风险。";
    if(MessageBox.Show(win,msg+"\n确认继续？","确认操作",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
    busy=true;bar.Enabled=false;status.Text="正在校验文件，请稍候…";
@@ -221,10 +233,10 @@ class Ports {
    win.Controls.Add(new Label{Text="港口与碧蓝航线涂装",Left=22,Top=18,Width=515,Height=35,Font=new System.Drawing.Font("Microsoft YaHei UI",14,System.Drawing.FontStyle.Bold)});
    win.Controls.Add(new Label{Text="安装或卸载前请退出游戏。仅下载涂装无需退出。",Left=24,Top=60,Width=515,Height=30});
    bar=new FlowLayoutPanel{Left=20,Top=96,Width=530,Height=158};
-   string[] labels={"安装 12 港合集 · 12 GB","卸载 12 港合集","安装设计师工台 · 250 MB","卸载设计师工台","安装 AL 涂装 · 14 个版本","卸载 AL 涂装"};
+   string[] labels={"安装 12 港合集 · 12 GB","卸载 12 港合集","安装设计师工台 · 250 MB","卸载设计师工台","安装 AL 涂装 · 全量测试版","卸载 AL 涂装"};
    for(int i=0;i<labels.Length;i++){int op=i+1;var b=new Button{Text=labels[i],Width=250,Height=45};b.Click+=(s,e)=>RunAction(op);bar.Controls.Add(b);}
    win.Controls.Add(bar);
-   var download=new Button{Text="仅下载 AL 涂装 ZIP（不安装）",Left=23,Top=258,Width=506,Height=45};
+   var download=new Button{Text="仅下载 AL 涂装全量 ZIP（约 625 MB）",Left=23,Top=258,Width=506,Height=45};
    download.Click+=async (sender,args)=>{
     busy=true;bar.Enabled=false;status.Text="正在获取 AL 涂装…";
     try{

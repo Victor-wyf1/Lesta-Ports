@@ -2,16 +2,16 @@
 
 **Windows 64 位 · 《Мир кораблей》自动识别版本 · 资源基于 8873943 · 社区测试版**
 
-> **已发布** · 窗口版新增 AL 涂装。使用旧助手的玩家请重新下载窗口版。
+> **已发布** · AL 全量测试版默认预装全部适配贴图。新获得的船只要使用已覆盖的模型就会自动显示。
 
-[下载 Windows 助手](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-GUI.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-Skins-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
+[下载 Windows 助手](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-All.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
 
-无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-GUI.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
+无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-All.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
 
 ## 三步安装
 
 1. 完全退出游戏，把助手放在游戏目录外、可写且空间充足的独立文件夹。合集下载约 12 GB，安装后另占约 12 GB。同盘建议预留 27 GB。工台下载约 250 MB。
-2. 双击助手，点击 **安装 AL 涂装**、**安装 12 港合集** 或 **安装设计师工台**。选中包含 bin 文件夹的 **Korabli 游戏根目录**。三个组件相互独立。点击 **仅下载 AL 涂装 ZIP（不安装）** 可直接保存到助手所在文件夹，无需选择游戏目录。
+2. 双击助手，点击 **安装 AL 涂装**、**安装 12 港合集** 或 **安装设计师工台**。选中包含 bin 文件夹的 **Korabli 游戏根目录**。三个组件相互独立。点击 **仅下载 AL 涂装全量 ZIP** 可直接保存到助手所在文件夹，无需选择游戏目录。
 3. 等待显示「安装完成」，再启动游戏，选择对应舰船或港口。下载出错时在原目录重试，助手会验证并复用已合并的完整分卷。安装后可自行移走或删除下载的 ZIP 缓存。
 
 本工具未签名。请核对下载来源，若系统安全策略拦截，可审阅源码后自行编译，或选择手动安装。不要关闭安全防护。
@@ -21,10 +21,14 @@
 | 组件 | 内容 |
 | --- | --- |
 | 12 港合集 | 愚人节、干船坞、敦刻尔克、汉堡、百慕大、意大利、伦敦、马赛、纽约、里约热内卢、鹿特丹、Twitch |
-| AL 涂装 · 约 230 MB | 奇尔沙治、马萨诸塞、兴登堡、埃吉尔、沙恩霍斯特、罗恩 CLR、柴郡、胡德、吾妻、吾妻 B、朝潮 B、罗马、马可波罗、阿芙乐尔 |
+| AL 全量测试版 · 约 625 MB | 奇尔沙治、马萨诸塞、兴登堡、埃吉尔、沙恩霍斯特、罗恩 CLR、柴郡、胡德、吾妻、吾妻 B、朝潮 B、罗马、马可波罗、阿芙乐尔，以及下方的新增船体 |
 | 设计师工台 | 21 盏灯。侧灯与顶灯各增强 50% 后，全部灯光强度再翻倍。 |
 
-AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 13 艘舰船、14 个版本，含柴郡静态炮塔徽标。信浓测试版已排除。独立模型与动态光效未完全移植。
+AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 44 组涂装，涉及 51 个目标船体编号，含柴郡静态炮塔徽标。信浓测试版已排除。独立模型与动态光效未完全移植。
+
+新增涂装包括企业、大黄蜂、衣阿华、科罗拉多、克利夫兰、蒙彼利埃、巴尔的摩、不挠、纳尔逊、伊丽莎白女王、海王星、黎塞留、圣路易、海因里希亲王、俾斯麦、希佩尔、施佩伯爵、扎拉、戈里齐亚、瑞鹤、扶桑、雪风、岛风、苏联、恰巴耶夫、塔林、塔什干、哈尔滨、贝尔法斯特、敦刻尔克和爱宕；还补充了普通罗恩、朝潮和部分变体。名称按船体资源记录，实际游戏显示取决于所用模型和迷彩。
+
+**测试范围** 已核对贴图格式、文件和安装流程，尚未逐舰实测。部分船只沿用原版材质。涂装替换对本机同模型舰船都可能生效，无需读取账号或截图。旧版助手已安装的用户可直接用新版补装。若要回退，先用新版卸载，再下载 [原 14 舰版本](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-Skins-8873943.zip)。
 
 本次不含港口音乐、战斗音乐、吴市或碧蓝航线宿舍。合集沿用共用素材，部分文件名可能含旧活动名称，实际只注册表中 12 个港口。移植场景与原版有差异。里约缺少山顶雕像，百慕大使用静态背景模型，部分远景贴图为近似替代。进港、换船或特定视角仍可能存在兼容问题。客户端更新后，自动定位目录不代表资源已适配新版。建议更新前卸载旧版。
 
@@ -36,6 +40,6 @@ AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 13 艘�
 
 ## 手动下载与编译
 
-展开发行页 **Assets**。AL 涂装直接下载 AL-Skins-8873943.zip，工台直接下载 DesignerTable-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
+展开发行页 **Assets**。AL 涂装直接下载 AL-All-8873943.zip，工台直接下载 DesignerTable-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
 
-在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成 LestaPorts-GUI.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
+在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成 LestaPorts-All.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
