@@ -2,11 +2,15 @@
 
 **Windows 64 位 · 《Мир кораблей》自动识别版本 · 资源基于 8873943 · 社区测试版**
 
-> **v2.0 测试版** · 主窗口提供 13 个港口和 51 个 AL 船体选项。请认准标题「莱服港口助手 v2.0 · 港口与 AL 自选」。旧版 Select 和 All 不包含完整多选功能。
+> **v2.1 测试版** · 主窗口提供 13 个港口和 51 个 AL 船体选项。请认准标题「莱服港口助手 v2.1 · 港口与 AL 自选」。旧版 Select 和 All 不包含完整多选功能。
 
-[下载 Windows 助手 v2.0 · 港口与 AL 自选](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.0.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
+[下载 Windows 助手 v2.1 · 港口与 AL 自选](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.1.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
 
-无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-Choices-v2.0.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
+无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-Choices-v2.1.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
+
+## 首次启动
+
+Windows 可能先显示“打开文件 - 安全警告”。若未看到，按 Alt + Tab 查看待确认的窗口。助手只能在系统允许启动后显示加载提示。新版启动后会尝试置前，再次运行 v2.1 会唤醒已有窗口。请勿关闭安全防护。
 
 ## 三步安装
 
@@ -16,7 +20,7 @@
 
 分段下载需要网络支持 HTTP Range。中断后可重新操作，未完成的临时片段不会保留。已有完整合集 ZIP 或原始分卷可放在助手旁复用。使用自选版后请勿用旧版整包卸载按钮管理单港。
 
-[下载助手 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.0.sha256) · [港口资源索引](Index.txt)
+[下载助手 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.1.sha256) · [港口资源索引](Index.txt)
 
 发行版使用项目自签名证书，Windows 不会自动信任，可能提示未知发布者。签名证书指纹为 `3638321A23C44931868B9F9219553A0D28BEF65D`。请核对下载来源和 SHA-256。若无法确认来源，请勿运行。无需关闭防护或安装根证书。
 
@@ -46,4 +50,4 @@ AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 44 组�
 
 展开发行页 **Assets**。AL 涂装直接下载 AL-All-8873943.zip，工台直接下载 DesignerTable-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
 
-在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成未签名的 LestaPorts-Choices-v2.0.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
+在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成未签名的 LestaPorts-Choices-v2.1.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。

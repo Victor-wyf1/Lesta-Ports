@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly:System.Reflection.AssemblyVersion("2.0.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("2.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.1.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("2.1.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Lesta Ports Community Installer")]
 class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
@@ -381,14 +381,46 @@ class Ports {
    });
   }catch(Exception ex){status.Text=ex.Message;MessageBox.Show(win,ex.Message,"莱服港口助手");}
  }
+ [System.Runtime.InteropServices.DllImport("user32.dll")]
+ static extern IntPtr GetLastActivePopup(IntPtr handle);
+ [System.Runtime.InteropServices.DllImport("user32.dll")]
+ static extern bool SetForegroundWindow(IntPtr handle);
+ static void FocusAssistant(){
+  if(win.WindowState==FormWindowState.Minimized)win.WindowState=FormWindowState.Normal;
+  IntPtr popup=GetLastActivePopup(win.Handle);
+  if(popup!=IntPtr.Zero && popup!=win.Handle){SetForegroundWindow(popup);return;}
+  win.TopMost=true;
+  try{win.BringToFront();win.Activate();SetForegroundWindow(win.Handle);}
+  finally{win.TopMost=false;}
+ }
  [STAThread] public static void Main(){
+  Form splash=null;
   try{
-   Application.EnableVisualStyles();
+   bool first;
+   using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\VictorWyf1.LestaPorts.Choices.2.1",out first)){
+    if(!first){wake.Set();return;}
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    Application.EnableVisualStyles();
+    splash=new Window{Text="莱服港口助手 v2.1",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
+    splash.Controls.Add(new Label{Text="正在加载港口与 AL 涂装清单…",Left=22,Top=22,Width=334,Height=38,Font=new System.Drawing.Font("Microsoft YaHei UI",12)});
+    splash.Controls.Add(new ProgressBar{Left=22,Top=71,Width=326,Height=8,Style=ProgressBarStyle.Marquee});
+    splash.Show();splash.Refresh();
+    using(var timer=new Timer{Interval=150}){
+     timer.Tick+=(sender,args)=>{if(wake.WaitOne(0))FocusAssistant();};
+     StartAssistant(splash,timer);
+    }
+   }
+  }catch(Exception e){
+   if(splash!=null&&!splash.IsDisposed)splash.Dispose();
+   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.1 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
+  }finally{if(splash!=null&&!splash.IsDisposed)splash.Dispose();}
+ }
+ static void StartAssistant(Form splash,Timer timer){
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
    var navy=System.Drawing.Color.FromArgb(27,52,78);
    var blue=System.Drawing.Color.FromArgb(15,99,158);
-   win=new Window{Text="莱服港口助手 v2.0 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
+   win=new Window{Text="莱服港口助手 v2.1 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
    var tabs=new TabControl{Left=8,Top=8,Width=628,Height=530};
    var tab=new TabPage("  港口  ·  13  "){BackColor=win.BackColor};
    var alTab=new TabPage("  AL 涂装  ·  51  "){BackColor=win.BackColor};
@@ -438,8 +470,8 @@ class Ports {
    status=new Label{Left=17,Top=546,Width=610,Height=63,Text="请先退出游戏。勾选需要的港口或涂装，再选择安装或卸载。\n安装与卸载只处理选中项。手动安装的文件不会被接管。"};
    win.Controls.Add(status);Console.SetOut(new Report());
    win.FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show(win,"任务进行中，请等待当前操作结束。");}};
-   win.Shown+=(s,e)=>{win.Activate();win.BringToFront();};
+   win.Shown+=(s,e)=>{splash.Dispose();FocusAssistant();timer.Start();};
    Application.Run(win);
-  }catch(Exception e){MessageBox.Show(e.ToString(),"助手启动失败");}
+
  }
 }
