@@ -1,6 +1,6 @@
 # 莱服港口助手 · Lesta Ports
 
-## [⬇ 下载启动器 ZIP · v2.1](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.zip)
+## [⬇ 下载启动器 ZIP · v2.1.1](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.1.zip)
 
 > [!IMPORTANT]
 > **全部解压 → 双击 Start-LestaPorts.cmd → 勾选港口或涂装**
@@ -14,9 +14,9 @@
 3. **勾选并安装**。先退出游戏，在「港口」或「AL 涂装」页勾选目标，点「安装所选港口」或「安装所选涂装」。选择包含 bin 文件夹的 Korabli 根目录，确认后等待安装完成。
 4. **卸载时只勾选要移除的项目**。退出游戏后点对应的卸载按钮，选择同一游戏目录。请保留助手生成的安装记录。
 
-**双击后没看到窗口？** 按 Alt + Tab 查找「打开文件 - 安全警告」。启动脚本会尝试将确认窗口移到前台，无法保证每次成功。EXE 使用项目自签名证书，Windows 可能显示未知发布者。请先核对来源和校验值，无法确认时不要运行。无需关闭安全防护或添加根证书。
+**双击后没看到窗口？** 按 Alt + Tab 查找「打开文件 - 安全警告」。启动器 2.1.1 调用 Windows 打开助手 v2.1，等待主窗口响应。若启动失败，请保留命令行窗口中的错误信息。EXE 使用项目自签名证书，Windows 可能显示未知发布者。请先核对来源和校验值，无法确认时不要运行。无需关闭安全防护或添加根证书。
 
-[启动包 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.sha256) · [完整说明与源码](https://github.com/Victor-wyf1/Lesta-Ports#readme)
+[启动包 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.1.sha256) · [完整说明与源码](https://github.com/Victor-wyf1/Lesta-Ports#readme)
 
 支持 Windows 64 位。13 个港口含设计师工台，AL 涂装可按 51 个船体编号选择。资源基于 8873943，尚未逐港逐舰实测。旧版 EXE 保留供回退。
 
