@@ -1,6 +1,6 @@
-# WG→莱服港口助手 · Lesta Ports
+# 移植港口助手 · Lesta Ports
 
-## [⬇ 下载启动器 ZIP · v2.2](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.2.zip)
+## [⬇ WG港口→Lesta下载启动器 ZIP · v2.2](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.2.zip)
 
 > [!IMPORTANT]
 > **全部解压 → 双击 Start-LestaPorts.cmd → 勾选港口或涂装**
