@@ -158,12 +158,23 @@ class Ports {
   using(var s=typeof(Ports).Assembly.GetManifestResourceStream(name))
   using(var r=new StreamReader(s))return r.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
  }
+ static string SelectBuild(string dir){
+  string bin=Path.Combine(dir,"bin");
+  if(!Directory.Exists(bin))throw new IOException("请选择包含 bin 的游戏根目录。");
+  string build=Directory.GetDirectories(bin)
+   .Where(p=>Path.GetFileName(p).All(c=>c>='0'&&c<='9') && File.Exists(Path.Combine(p,"bin64","Korabli64.exe")))
+   .OrderByDescending(p=>Path.GetFileName(p).TrimStart('0').Length)
+   .ThenByDescending(p=>Path.GetFileName(p).TrimStart('0'),StringComparer.Ordinal)
+   .ThenBy(p=>Path.GetFileName(p).Length).FirstOrDefault();
+  if(build==null)throw new IOException("bin 下找不到包含 bin64/Korabli64.exe 的数字版本目录。");
+  return build;
+ }
  [STAThread]
  public static int Main(){
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
-   Console.WriteLine("莱服港口助手  |  8873943  |  Windows\n");
+   Console.WriteLine("莱服港口助手  |  自动识别版本 · 资源基于 8873943  |  Windows\n");
    Console.WriteLine("1  安装 12 港合集  (约 12 GB)\n2  安装设计师工台  (约 250 MB)\n3  卸载 12 港合集\n4  卸载设计师工台\n其他键退出。\n");
    Console.Write("请选择 > ");
    string op=Console.ReadLine();
@@ -176,18 +187,25 @@ class Ports {
     if(dlg.ShowDialog()!=DialogResult.OK)return 0;
     dir=dlg.SelectedPath;
    }
-   string build=Path.Combine(dir,"bin","8873943");
-   if(!File.Exists(Path.Combine(build,"bin64","Korabli64.exe")))throw new IOException("未找到莱服 8873943。请选择包含 bin 的游戏根目录。");
+   string build=SelectBuild(dir);
+   string version=Path.GetFileName(build);
+   Console.WriteLine("检测到最大客户端版本 "+version);
    string root=Path.Combine(build,"res_mods");
    if(cache.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("请把助手移到游戏目录外。");
    Console.WriteLine("目标目录 "+root);
    Closed();
+   if(version!="8873943" && (op=="1"||op=="2")){
+    Console.WriteLine("当前资源基于 8873943。此版本尚未验证，可能闪退。建议先备份 res_mods。");
+    Console.Write("输入 YES 继续安装到 "+version+"，其他输入取消 > ");
+    if(Console.ReadLine()!="YES")return 0;
+   }
    if(op=="3"||op=="4"){
     Console.WriteLine("输入 YES 确认卸载所选组件");if(Console.ReadLine()!="YES")return 0;
     Remove(root,name);
    }else{
     Console.WriteLine("下载缓存 "+cache);
     string zip=Download(name);
+    if(!String.Equals(build,SelectBuild(dir),StringComparison.OrdinalIgnoreCase))throw new IOException("下载期间版本已变化，请重新启动助手。");
     Directory.CreateDirectory(root);
     Install(root,name,zip);
    }
