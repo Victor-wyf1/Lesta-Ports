@@ -1,0 +1,198 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Windows.Forms;
+
+class Ports {
+ const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
+ const string Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
+ const long Block=384L*1024*1024;
+ static string cache=AppDomain.CurrentDomain.BaseDirectory;
+ static Dictionary<string,string> hashes=new Dictionary<string,string>();
+ static string Hex(byte[] b){return BitConverter.ToString(b).Replace("-","").ToLowerInvariant();}
+ static string Hash(Stream input){using(var sha=SHA256.Create())return Hex(sha.ComputeHash(input));}
+ static string Hash(string path){using(var input=File.OpenRead(path))return Hash(input);}
+ static bool Valid(string file,string key){return File.Exists(file)&&Hash(file)==hashes[key];}
+ static string Fetch(string key){
+  string dest=Path.Combine(cache,key);
+  if(Valid(dest,key))return dest;
+  if(File.Exists(dest))throw new IOException("校验失败，请移走此文件后重试 "+dest);
+  string tmp=dest+".downloading";
+  for(int i=0;i<4;i++){
+   try{
+    var req=(HttpWebRequest)WebRequest.Create(Link+key);
+    req.UserAgent="LestaPorts/8873943";req.Timeout=60000;req.ReadWriteTimeout=90000;
+    using(var resp=req.GetResponse())
+    using(var src=resp.GetResponseStream())
+    using(var dst=new FileStream(tmp,FileMode.Create,FileAccess.Write)){
+     byte[] buffer=new byte[262144];int n;long next=0;
+     while((n=src.Read(buffer,0,buffer.Length))>0){
+      dst.Write(buffer,0,n);
+      if(dst.Position>=next){Console.Write("\r{0}  {1} / {2} MiB     ",key,dst.Position>>20,resp.ContentLength>>20);next=dst.Position+4194304;}
+     }
+    }
+    Console.WriteLine();
+    if(!Valid(tmp,key))throw new IOException("SHA-256 校验失败");
+    File.Move(tmp,dest);return dest;
+   }catch(Exception e){Console.WriteLine(e.Message);if(i==3)throw;System.Threading.Thread.Sleep(3000*(1+i));}
+  }
+  throw new IOException();
+ }
+ static string Download(string name){
+  if(name==Table)return Fetch(name);
+  string zip=Path.Combine(cache,Pack),partial=zip+".partial";
+  if(Valid(zip,Pack))return zip;
+  if(File.Exists(zip))throw new IOException("完整包校验失败，请移走后重试 "+zip);
+  if(Valid(partial,Pack)){File.Move(partial,zip);return zip;}
+  using(var w=new FileStream(partial,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){
+   byte[] buf=new byte[1048576];
+   for(int i=1;i<=30;i++){
+    string key=Pack+"."+i.ToString("000");
+    long pos=(i-1)*Block;
+    if(i<30 && w.Length>=pos+Block){
+     w.Position=pos;
+     using(var h=SHA256.Create()){
+      for(long k=0;k<Block;){
+       int n=w.Read(buf,0,(int)Math.Min(buf.Length,Block-k));if(n==0)throw new EndOfStreamException();
+       h.TransformBlock(buf,0,n,null,0);k+=n;
+      }
+      h.TransformFinalBlock(buf,0,0);
+      if(Hex(h.Hash)==hashes[key]){Console.WriteLine("已校验 "+key);continue;}
+     }
+    }
+    w.SetLength(pos);w.Position=pos;
+    bool local=File.Exists(Path.Combine(cache,key));
+    var part=Fetch(key);
+    using(var f=File.OpenRead(part))f.CopyTo(w);
+    w.Flush(true);
+    if(!local)File.Delete(part);
+    Console.WriteLine("已合并 {0}/30",i);
+   }
+  }
+  Console.WriteLine("正在校验完整压缩包…");
+  if(!Valid(partial,Pack))throw new IOException("合并校验失败");
+  File.Move(partial,zip);return zip;
+ }
+ static string Safe(string root,string rel){
+  if(rel.Contains(":")||rel.Contains("..")||Path.IsPathRooted(rel)||String.IsNullOrEmpty(rel))throw new IOException("路径异常 "+rel);
+  string p=Path.GetFullPath(Path.Combine(root,rel));
+  if(!p.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("路径异常 "+rel);
+  for(string a=p;a!=null;a=Path.GetDirectoryName(a)){
+   if((File.Exists(a)||Directory.Exists(a))&&(File.GetAttributes(a)&FileAttributes.ReparsePoint)!=0)throw new IOException("不支持链接目录 "+a);
+  }
+  return p;
+ }
+ static void Closed(){if(System.Diagnostics.Process.GetProcessesByName("Korabli64").Length>0)throw new IOException("请完全退出莱服后重试。");}
+ static void Install(string root,string name,string zip){
+  Closed();
+  string label=name==Pack?"Ports12":"Table";
+  string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
+  if(File.Exists(log))throw new IOException("已存在安装记录。如需重装请先卸载本组件。");
+  var list=new List<string>();
+  var missing=new List<ZipArchiveEntry>();
+  var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  Console.WriteLine("正在检查文件冲突…");
+  using(var stream=File.OpenRead(zip)){
+   if(Hash(stream)!=hashes[name])throw new IOException("压缩包不匹配");
+   stream.Position=0;
+   using(var z=new ZipArchive(stream,ZipArchiveMode.Read)){
+    foreach(var e in z.Entries){
+     if(!e.FullName.StartsWith("res_mods/",StringComparison.Ordinal))continue;
+     string rel=e.FullName.Substring(9);
+     string p=Safe(root,rel);
+     if(!seen.Add(p))throw new IOException("重复文件 "+rel);
+     if(File.Exists(p)){
+      if(rel=="PnFModsLoader.py")continue;
+      using(var a=e.Open())if(Hash(a)!=Hash(p))throw new IOException("已有同名文件且内容不同，未覆盖。请先备份并移走冲突文件。\n"+p);
+     }else missing.Add(e);
+    }
+    if(missing.Count==0){Console.WriteLine("全部文件已存在，未覆盖。");return;}
+    Closed();
+    var made=new List<string>();
+    try{
+     foreach(var e in missing){
+      string rel=e.FullName.Substring(9),p=Safe(root,rel);
+      Directory.CreateDirectory(Path.GetDirectoryName(p));
+      using(var a=e.Open())using(var b=new FileStream(p,FileMode.CreateNew,FileAccess.Write)){
+       made.Add(p);a.CopyTo(b);
+      }
+      string digest=Hash(p);
+      using(var a=e.Open())if(Hash(a)!=digest)throw new IOException("写入校验失败 "+p);
+      list.Add(digest+"  "+rel);
+      if(list.Count%250==0)Console.Write("\r安装 {0}/{1}     ",list.Count,missing.Count);
+     }
+     using(var f=new FileStream(log,FileMode.CreateNew,FileAccess.Write)){
+      made.Add(log);using(var writer=new StreamWriter(f))foreach(string s in list)writer.WriteLine(s);
+     }
+    }catch{foreach(string p in made)try{File.Delete(p);}catch{}throw;}
+    Console.WriteLine("\n安装完成，新增 {0} 个文件。",list.Count);
+   }
+  }
+ }
+ static void Remove(string root,string name){
+  Closed();
+  string label=name==Pack?"Ports12":"Table";
+  string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
+  if(!File.Exists(log))throw new IOException("没有本工具生成的安装记录，未删除任何文件。");
+  var allowed=new HashSet<string>(FileLines(label));
+  foreach(string line in File.ReadAllLines(log)){
+   if(!allowed.Contains(line))throw new IOException("安装记录不匹配，已停止。");
+  }
+  int kept=0,count=0;
+  foreach(string line in File.ReadAllLines(log)){
+   if(!allowed.Contains(line))throw new IOException("清单异常");
+   string rel=line.Substring(66),p=Safe(root,rel);
+   if(!File.Exists(p))continue;
+   if(rel=="PnFModsLoader.py"||Hash(p)!=line.Substring(0,64)){kept++;continue;}
+   File.Delete(p);count++;
+  }
+  File.Delete(log);
+  Console.WriteLine("已卸载 {0} 个文件，保留 {1} 个共享加载器或已变更文件。",count,kept);
+ }
+ static string[] FileLines(string name){
+  using(var s=typeof(Ports).Assembly.GetManifestResourceStream(name))
+  using(var r=new StreamReader(s))return r.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
+ }
+ [STAThread]
+ public static int Main(){
+  try{
+   ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+   foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
+   Console.WriteLine("莱服港口助手  |  8873943  |  Windows\n");
+   Console.WriteLine("1  安装 12 港合集  (约 12 GB)\n2  安装设计师工台  (约 250 MB)\n3  卸载 12 港合集\n4  卸载设计师工台\n其他键退出。\n");
+   Console.Write("请选择 > ");
+   string op=Console.ReadLine();
+   if(!new[]{"1","2","3","4"}.Contains(op))return 0;
+   string name=op=="1"||op=="3"?Pack:Table;
+   Application.EnableVisualStyles();
+   string dir;
+   using(var dlg=new FolderBrowserDialog()){
+    dlg.Description="选择莱服 Korabli 游戏根目录（包含 bin）";dlg.ShowNewFolderButton=false;
+    if(dlg.ShowDialog()!=DialogResult.OK)return 0;
+    dir=dlg.SelectedPath;
+   }
+   string build=Path.Combine(dir,"bin","8873943");
+   if(!File.Exists(Path.Combine(build,"bin64","Korabli64.exe")))throw new IOException("未找到莱服 8873943。请选择包含 bin 的游戏根目录。");
+   string root=Path.Combine(build,"res_mods");
+   if(cache.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("请把助手移到游戏目录外。");
+   Console.WriteLine("目标目录 "+root);
+   Closed();
+   if(op=="3"||op=="4"){
+    Console.WriteLine("输入 YES 确认卸载所选组件");if(Console.ReadLine()!="YES")return 0;
+    Remove(root,name);
+   }else{
+    Console.WriteLine("下载缓存 "+cache);
+    string zip=Download(name);
+    Directory.CreateDirectory(root);
+    Install(root,name,zip);
+   }
+   return 0;
+  }catch(Exception e){Console.WriteLine("\n操作停止。"+e.Message);return 1;}
+  finally{Console.WriteLine("\n按回车关闭");Console.ReadLine();}
+ }
+}
