@@ -2,30 +2,30 @@
 
 **Windows 64 位 · 《Мир кораблей》自动识别版本 · 资源基于 8873943 · 社区测试版**
 
-> **自选港口测试版** · 可单选、多选或全选 12 个港口。已在临时目录测试敦刻尔克和 Twitch 的安装及分别卸载，尚未逐港进游戏验证。
+> **v2.0 测试版** · 主窗口提供 13 个港口和 51 个 AL 船体选项。请认准标题「莱服港口助手 v2.0 · 港口与 AL 自选」。旧版 Select 和 All 不包含完整多选功能。
 
-[下载 Windows 自选港口助手](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Select.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
+[下载 Windows 助手 v2.0 · 港口与 AL 自选](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.0.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
 
-无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-Select.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
+无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-Choices-v2.0.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
 
 ## 三步安装
 
 1. 完全退出游戏，把助手放在游戏目录外、可写且空间充足的独立文件夹。合集下载约 12 GB，安装后另占约 12 GB。同盘建议预留 27 GB。工台下载约 250 MB。
-2. 点击 **自选安装港口…**，选择包含 bin 的 Korabli 根目录，勾选港口并点击 **安装所选**。助手按需读取现有分卷，自动校验文件。单港标注的是资源大小，实际流量会有差异。设计师工台和 AL 涂装仍可单独安装。
-3. 完成后启动游戏。卸载时先退出游戏，点击 **自选卸载港口…**，勾选要移除的港口，再点击 **卸载所选**。保留安装记录，其他港口仍需的共享文件会保留。手动解压的文件无法由助手接管。
+2. 打开「港口」或「AL 涂装」标签页，勾选目标，点击安装所选按钮，再选择包含 bin 的 Korabli 游戏根目录。设计师工台是第 13 个港口。AL 页也可仅下载所选涂装 ZIP。
+3. 安装后启动游戏。卸载时先退出游戏，勾选要移除的内容，点击对应卸载按钮并确认目录。请保留安装记录。共享文件会按需保留，手动解压的文件无法由助手接管。
 
 分段下载需要网络支持 HTTP Range。中断后可重新操作，未完成的临时片段不会保留。已有完整合集 ZIP 或原始分卷可放在助手旁复用。使用自选版后请勿用旧版整包卸载按钮管理单港。
 
-[下载助手 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Select.sha256) · [港口资源索引](Index.txt)
+[下载助手 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.0.sha256) · [港口资源索引](Index.txt)
 
-本工具未签名。请核对下载来源，若系统安全策略拦截，可审阅源码后自行编译，或选择手动安装。不要关闭安全防护。
+发行版使用项目自签名证书，Windows 不会自动信任，可能提示未知发布者。签名证书指纹为 `3638321A23C44931868B9F9219553A0D28BEF65D`。请核对下载来源和 SHA-256。若无法确认来源，请勿运行。无需关闭防护或安装根证书。
 
 ## 可选组件
 
 | 组件 | 内容 |
 | --- | --- |
 | 12 港合集 | 愚人节、干船坞、敦刻尔克、汉堡、百慕大、意大利、伦敦、马赛、纽约、里约热内卢、鹿特丹、Twitch |
-| AL 全量测试版 · 约 625 MB | 奇尔沙治、马萨诸塞、兴登堡、埃吉尔、沙恩霍斯特、罗恩 CLR、柴郡、胡德、吾妻、吾妻 B、朝潮 B、罗马、马可波罗、阿芙乐尔，以及下方的新增船体 |
+| AL 可多选 · 全量 · 约 625 MB | 奇尔沙治、马萨诸塞、兴登堡、埃吉尔、沙恩霍斯特、罗恩 CLR、柴郡、胡德、吾妻、吾妻 B、朝潮 B、罗马、马可波罗、阿芙乐尔，以及下方的新增船体 |
 | 设计师工台 | 21 盏灯。侧灯与顶灯各增强 50% 后，全部灯光强度再翻倍。 |
 
 AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 44 组涂装，涉及 51 个目标船体编号，含柴郡静态炮塔徽标。信浓测试版已排除。独立模型与动态光效未完全移植。
@@ -46,4 +46,4 @@ AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 44 组�
 
 展开发行页 **Assets**。AL 涂装直接下载 AL-All-8873943.zip，工台直接下载 DesignerTable-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
 
-在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成 LestaPorts-Select.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
+在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成未签名的 LestaPorts-Choices-v2.0.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
