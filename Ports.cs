@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
- const string Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
+ const string AL="AL-Skins-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
  const long Block=384L*1024*1024;
  static string cache=AppDomain.CurrentDomain.BaseDirectory;
  static Dictionary<string,string> hashes=new Dictionary<string,string>();
@@ -44,7 +44,7 @@ class Ports {
   throw new IOException();
  }
  static string Download(string name){
-  if(name==Table)return Fetch(name);
+  if(name==Table||name==AL)return Fetch(name);
   string zip=Path.Combine(cache,Pack),partial=zip+".partial";
   if(Valid(zip,Pack))return zip;
   if(File.Exists(zip))throw new IOException("完整包校验失败，请移走后重试 "+zip);
@@ -90,7 +90,7 @@ class Ports {
  static void Closed(){if(System.Diagnostics.Process.GetProcessesByName("Korabli64").Length>0)throw new IOException("请完全退出莱服后重试。");}
  static void Install(string root,string name,string zip){
   Closed();
-  string label=name==Pack?"Ports12":"Table";
+  string label=name==AL?"AL":name==Pack?"Ports12":"Table";
   string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
   if(File.Exists(log))throw new IOException("已存在安装记录。如需重装请先卸载本组件。");
   var list=new List<string>();
@@ -136,7 +136,7 @@ class Ports {
  }
  static void Remove(string root,string name){
   Closed();
-  string label=name==Pack?"Ports12":"Table";
+  string label=name==AL?"AL":name==Pack?"Ports12":"Table";
   string log=Safe(root,"LestaPorts-8873943-"+label+".txt");
   if(!File.Exists(log))throw new IOException("没有本工具生成的安装记录，未删除任何文件。");
   var allowed=new HashSet<string>(FileLines(label));
@@ -169,48 +169,77 @@ class Ports {
   if(build==null)throw new IOException("bin 下找不到包含 bin64/Korabli64.exe 的数字版本目录。");
   return build;
  }
- [STAThread]
- public static int Main(){
+
+ sealed class Report : TextWriter {
+  public override Encoding Encoding {get{return Encoding.UTF8;}}
+  public override void Write(string text){if(!String.IsNullOrWhiteSpace(text))status.BeginInvoke((Action)(()=>status.Text=text.Trim()));}
+  public override void WriteLine(string text){Write(text);}
+ }
+ static Form win; static Label status; static FlowLayoutPanel bar;static bool busy;
+ static void RunAction(int op){
   try{
-   ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
-   Console.WriteLine("莱服港口助手  |  自动识别版本 · 资源基于 8873943  |  Windows\n");
-   Console.WriteLine("1  安装 12 港合集  (约 12 GB)\n2  安装设计师工台  (约 250 MB)\n3  卸载 12 港合集\n4  卸载设计师工台\n其他键退出。\n");
-   Console.Write("请选择 > ");
-   string op=Console.ReadLine();
-   if(!new[]{"1","2","3","4"}.Contains(op))return 0;
-   string name=op=="1"||op=="3"?Pack:Table;
-   Application.EnableVisualStyles();
+   Closed();
    string dir;
    using(var dlg=new FolderBrowserDialog()){
-    dlg.Description="选择莱服 Korabli 游戏根目录（包含 bin）";dlg.ShowNewFolderButton=false;
-    if(dlg.ShowDialog()!=DialogResult.OK)return 0;
+    dlg.Description="选择包含 bin 的 Korabli 游戏根目录";dlg.ShowNewFolderButton=false;
+    if(dlg.ShowDialog(win)!=DialogResult.OK)return;
     dir=dlg.SelectedPath;
    }
-   string build=SelectBuild(dir);
-   string version=Path.GetFileName(build);
-   Console.WriteLine("检测到最大客户端版本 "+version);
+   string build=SelectBuild(dir),version=Path.GetFileName(build);
    string root=Path.Combine(build,"res_mods");
+   string name=op<=2?Pack:op<=4?Table:AL;
+   bool remove=op%2==0;
    if(cache.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("请把助手移到游戏目录外。");
-   Console.WriteLine("目标目录 "+root);
-   Closed();
-   if(version!="8873943" && (op=="1"||op=="2")){
-    Console.WriteLine("当前资源基于 8873943。此版本尚未验证，可能闪退。建议先备份 res_mods。");
-    Console.Write("输入 YES 继续安装到 "+version+"，其他输入取消 > ");
-    if(Console.ReadLine()!="YES")return 0;
-   }
-   if(op=="3"||op=="4"){
-    Console.WriteLine("输入 YES 确认卸载所选组件");if(Console.ReadLine()!="YES")return 0;
-    Remove(root,name);
-   }else{
-    Console.WriteLine("下载缓存 "+cache);
-    string zip=Download(name);
-    if(!String.Equals(build,SelectBuild(dir),StringComparison.OrdinalIgnoreCase))throw new IOException("下载期间版本已变化，请重新启动助手。");
-    Directory.CreateDirectory(root);
-    Install(root,name,zip);
-   }
-   return 0;
-  }catch(Exception e){Console.WriteLine("\n操作停止。"+e.Message);return 1;}
-  finally{Console.WriteLine("\n按回车关闭");Console.ReadLine();}
+   string msg=(remove?"卸载":"安装")+(name==AL?"AL 涂装":name==Pack?"12 港合集":"设计师工台")+"\n"+root;
+   if(!remove&&version!="8873943")msg+="\n资源仅针对 8873943，当前版本未验证，有闪退风险。";
+   if(MessageBox.Show(win,msg+"\n确认继续？","确认操作",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+   busy=true;bar.Enabled=false;status.Text="正在校验文件，请稍候…";
+   System.Threading.Tasks.Task.Run(()=>{
+    string error=null;
+    try{
+     Closed();
+     if(remove)Remove(root,name);
+     else{
+      string zip=Download(name);Closed();
+      if(build!=SelectBuild(dir))throw new IOException("客户端版本发生变化，请重试。");
+      Directory.CreateDirectory(root);Install(root,name,zip);
+     }
+    }catch(Exception ex){error=ex.Message;}
+    win.BeginInvoke((Action)(()=>{
+     busy=false;bar.Enabled=true;
+     if(error!=null){status.Text="操作停止。"+error;MessageBox.Show(win,error,"操作停止");}
+    }));
+   });
+  }catch(Exception ex){status.Text=ex.Message;MessageBox.Show(win,ex.Message,"莱服港口助手");}
+ }
+ [STAThread] public static void Main(){
+  try{
+   Application.EnableVisualStyles();
+   ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+   foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
+   win=new Form{Text="莱服港口助手 · 港口与 AL 涂装",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(560,415),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog};
+   win.Controls.Add(new Label{Text="港口与碧蓝航线涂装",Left=22,Top=18,Width=515,Height=35,Font=new System.Drawing.Font("Microsoft YaHei UI",14,System.Drawing.FontStyle.Bold)});
+   win.Controls.Add(new Label{Text="安装或卸载前请退出游戏。仅下载涂装无需退出。",Left=24,Top=60,Width=515,Height=30});
+   bar=new FlowLayoutPanel{Left=20,Top=96,Width=530,Height=158};
+   string[] labels={"安装 12 港合集 · 12 GB","卸载 12 港合集","安装设计师工台 · 250 MB","卸载设计师工台","安装 AL 涂装 · 14 个版本","卸载 AL 涂装"};
+   for(int i=0;i<labels.Length;i++){int op=i+1;var b=new Button{Text=labels[i],Width=250,Height=45};b.Click+=(s,e)=>RunAction(op);bar.Controls.Add(b);}
+   win.Controls.Add(bar);
+   var download=new Button{Text="仅下载 AL 涂装 ZIP（不安装）",Left=23,Top=258,Width=506,Height=45};
+   download.Click+=async (sender,args)=>{
+    busy=true;bar.Enabled=false;status.Text="正在获取 AL 涂装…";
+    try{
+     string file=await System.Threading.Tasks.Task.Run(()=>Download(AL));
+     status.Text="校验成功，已保存到 "+file;
+    }catch(Exception ex){status.Text="下载失败。"+ex.Message;MessageBox.Show(win,ex.Message,"下载失败");}
+    finally{busy=false;bar.Enabled=true;}
+   };
+   bar.EnabledChanged+=(sender,args)=>download.Enabled=bar.Enabled;
+   win.Controls.Add(download);
+   status=new Label{Left=24,Top=325,Width=510,Height=82,Text="资源基于 8873943。下载缓存保存在助手所在文件夹。\n安装合集时，同一磁盘建议预留 27 GB。"};
+   win.Controls.Add(status);Console.SetOut(new Report());
+   win.FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show(win,"任务进行中，请等待当前操作结束。");}};
+   win.Shown+=(s,e)=>{win.Activate();win.BringToFront();};
+   Application.Run(win);
+  }catch(Exception e){MessageBox.Show(e.ToString(),"助手启动失败");}
  }
 }
