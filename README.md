@@ -2,7 +2,7 @@
 
 **Windows 64 位 · 《Мир кораблей》自动识别版本 · 资源基于 8873943 · 社区测试版**
 
-> **上传中** · 助手和工台已开放下载。12 港合集仍在上传和校验，请暂时只选 2 安装工台。
+> **已发布** · 30 个分卷已全部上传并校验。普通玩家只需下载助手。
 
 [下载 Windows 助手](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts.exe)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
 
@@ -36,5 +36,6 @@
 展开发行页 **Assets**。工台直接下载 DesignerTable-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
 
 在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成 LestaPorts.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 和 [Table.txt](Table.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
+
 
 
