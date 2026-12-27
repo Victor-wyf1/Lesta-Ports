@@ -1,4 +1,4 @@
-# 莱服港口助手 · Lesta Ports
+# WG→莱服港口助手 · Lesta Ports
 
 ## [⬇ 下载启动器 ZIP · v2.2](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.2.zip)
 
@@ -7,7 +7,7 @@
 >
 > 只需下载上面的 ZIP。无需单独下载 EXE、源码或 30 个分卷。模组会按选择联网下载。
 
-## [⬇ Lesta → WG · 黑桃城独立安装包 v0.9（约 135 MiB）](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/Heitao-WG-v0.9.zip)
+## [⬇ Lesta港口 → WG · 黑桃城独立安装包 v0.9（约 135 MiB）](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/Heitao-WG-v0.9.zip)
 
 > [!IMPORTANT]
 > **仅适用于 WG 13699633。退出游戏 → 完整解压外层 ZIP，保留内层资源 ZIP → 双击 Start-Heitao.cmd → 选择含 bin 和 res_packages 的 WG 游戏根目录。**
