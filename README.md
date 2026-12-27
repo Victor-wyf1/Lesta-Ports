@@ -1,26 +1,32 @@
 # 莱服港口助手 · Lesta Ports
 
-**Windows 64 位 · 《Мир кораблей》自动识别版本 · 资源基于 8873943 · 社区测试版**
+## [⬇ 下载启动器 ZIP · v2.1](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.zip)
 
-> **v2.1 测试版** · 主窗口提供 13 个港口和 51 个 AL 船体选项。请认准标题「莱服港口助手 v2.1 · 港口与 AL 自选」。旧版 Select 和 All 不包含完整多选功能。
+> [!IMPORTANT]
+> **全部解压 → 双击 Start-LestaPorts.cmd → 勾选港口或涂装**
+>
+> 只需下载上面的 ZIP。无需单独下载 EXE、源码或 30 个分卷。模组会按选择联网下载。
 
-[下载 Windows 助手 v2.1 · 港口与 AL 自选](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.1.exe)　·　[单独下载 AL 涂装 ZIP](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/AL-All-8873943.zip)　·　[发行页与手动下载](https://github.com/Victor-wyf1/Lesta-Ports/releases/tag/8873943)　·　[反馈问题](https://github.com/Victor-wyf1/Lesta-Ports/issues)
+### 使用方法
 
-无需 GitHub 账号、Git、Python 或 WG 客户端。只下载上面的 **LestaPorts-Choices-v2.1.exe** 即可。GitHub 的 Code → Download ZIP 只提供安装工具源码。
+1. **先解压**。右键点 ZIP，选择「全部解压」，放到游戏目录外可写的文件夹。不要在压缩包内直接运行。
+2. **双击 Start-LestaPorts.cmd**。让 CMD 和 LestaPorts-Choices-v2.1.exe 留在同一个文件夹，不要改名。黑色窗口是启动提示，助手打开后会自动关闭。
+3. **勾选并安装**。先退出游戏，在「港口」或「AL 涂装」页勾选目标，点「安装所选港口」或「安装所选涂装」。选择包含 bin 文件夹的 Korabli 根目录，确认后等待安装完成。
+4. **卸载时只勾选要移除的项目**。退出游戏后点对应的卸载按钮，选择同一游戏目录。请保留助手生成的安装记录。
 
-## 首次启动
+**双击后没看到窗口？** 按 Alt + Tab 查找「打开文件 - 安全警告」。启动脚本会尝试将确认窗口移到前台，无法保证每次成功。EXE 使用项目自签名证书，Windows 可能显示未知发布者。请先核对来源和校验值，无法确认时不要运行。无需关闭安全防护或添加根证书。
 
-Windows 可能先显示“打开文件 - 安全警告”。若未看到，按 Alt + Tab 查看待确认的窗口。助手只能在系统允许启动后显示加载提示。新版启动后会尝试置前，再次运行 v2.1 会唤醒已有窗口。请勿关闭安全防护。
+[启动包 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.1.sha256) · [完整说明与源码](https://github.com/Victor-wyf1/Lesta-Ports#readme)
 
-## 三步安装
+支持 Windows 64 位。13 个港口含设计师工台，AL 涂装可按 51 个船体编号选择。资源基于 8873943，尚未逐港逐舰实测。旧版 EXE 保留供回退。
 
-1. 完全退出游戏，把助手放在游戏目录外、可写且空间充足的独立文件夹。合集下载约 12 GB，安装后另占约 12 GB。同盘建议预留 27 GB。工台下载约 250 MB。
-2. 打开「港口」或「AL 涂装」标签页，勾选目标，点击安装所选按钮，再选择包含 bin 的 Korabli 游戏根目录。设计师工台是第 13 个港口。AL 页也可仅下载所选涂装 ZIP。
-3. 安装后启动游戏。卸载时先退出游戏，勾选要移除的内容，点击对应卸载按钮并确认目录。请保留安装记录。共享文件会按需保留，手动解压的文件无法由助手接管。
+## 下载与空间要求
+
+全选 12 港合集时下载约 12 GB，同盘建议预留 27 GB。设计师工台约 250 MB，AL 全量约 625 MB。
 
 分段下载需要网络支持 HTTP Range。中断后可重新操作，未完成的临时片段不会保留。已有完整合集 ZIP 或原始分卷可放在助手旁复用。使用自选版后请勿用旧版整包卸载按钮管理单港。
 
-[下载助手 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.1.sha256) · [港口资源索引](Index.txt)
+[单独 EXE 的 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.1.sha256) · [港口资源索引](Index.txt)
 
 发行版使用项目自签名证书，Windows 不会自动信任，可能提示未知发布者。签名证书指纹为 `3638321A23C44931868B9F9219553A0D28BEF65D`。请核对下载来源和 SHA-256。若无法确认来源，请勿运行。无需关闭防护或安装根证书。
 
