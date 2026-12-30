@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly:System.Reflection.AssemblyVersion("2.5.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("2.5.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.5.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("2.5.1.0")]
 [assembly:System.Reflection.AssemblyProduct("Lesta Ports Community Installer")]
 partial class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
@@ -439,7 +439,7 @@ partial class Ports {
     if(!first){wake.Set();return;}
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
     Application.EnableVisualStyles();
-    splash=new Window{Text="莱服港口助手 v2.5",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
+    splash=new Window{Text="莱服港口助手 v2.5.1",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
     splash.Controls.Add(new Label{Text="正在加载港口与 AL 涂装清单…",Left=22,Top=22,Width=334,Height=38,Font=new System.Drawing.Font("Microsoft YaHei UI",12)});
     splash.Controls.Add(new ProgressBar{Left=22,Top=71,Width=326,Height=8,Style=ProgressBarStyle.Marquee});
     splash.Show();splash.Refresh();
@@ -450,7 +450,7 @@ partial class Ports {
    }
   }catch(Exception e){
    if(splash!=null&&!splash.IsDisposed)splash.Dispose();
-   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.5 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
+   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.5.1 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
   }finally{if(splash!=null&&!splash.IsDisposed)splash.Dispose();}
  }
  static void StartAssistant(Form splash,Timer timer){
@@ -458,7 +458,7 @@ partial class Ports {
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
    var navy=System.Drawing.Color.FromArgb(27,52,78);
    var blue=System.Drawing.Color.FromArgb(15,99,158);
-   win=new Window{Text="莱服港口助手 v2.5 · 港口与 AL / BA 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
+   win=new Window{Text="莱服港口助手 v2.5.1 · 港口与 AL / BA 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
    var tabs=new TabControl{Left=8,Top=8,Width=628,Height=530};
    var tab=new TabPage("  港口  ·  14  "){BackColor=win.BackColor};
    var alTab=new TabPage("  AL 涂装  ·  51  "){BackColor=win.BackColor};
@@ -514,4 +514,5 @@ partial class Ports {
 
  }
 }
+
 

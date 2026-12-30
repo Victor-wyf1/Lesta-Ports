@@ -1,6 +1,6 @@
 # 移植港口助手 · Lesta Ports
 
-## [⬇ WG港口→Lesta下载启动器 ZIP · v2.5](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.5.zip)
+## [⬇ WG港口→Lesta下载启动器 ZIP · v2.5.1](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.5.1.zip)
 
 > [!IMPORTANT]
 > **全部解压 → 双击 Start-LestaPorts.cmd → 勾选港口或涂装**
@@ -22,9 +22,11 @@
 
 ## ARP / 战锤 · 莱服 8873943 试用版
 
+**从 v2.5 升级时，请重新勾选摩耶、尾张之鬼和天城中需要的舰船并安装。** 本次保留摩耶防空炮挂点，新增尾张之鬼独立选项，补充天城两款战锤主炮及 140 毫米副炮。仅下载新版不会修改已安装的配置。
+
 退出游戏，在「ARP / 战锤」页按船勾选，点「安装所选」，选择莱服根目录。每船同时使用一款。勾选同一艘船并点「恢复之前版本」可撤销，之后再管理原 AL 模组。自动暂存助手识别的 AL、LocalHSF 和 Collab 目录，其他手动替换请先移出。
 
-- ARP 可选大和、武藏、爱宕（高雄蓝 / 红）、金刚四款、妙高四款。普通摩耶与 ARP 舰体副炮挂点不同，仅切换主炮。
+- ARP 可选大和、武藏、尾张之鬼（武藏 ARP）、爱宕（高雄蓝 / 红）、金刚四款、妙高四款。普通摩耶与 ARP 舰体副炮挂点不同，仅替换不挂载防空炮的主炮。
 - 战锤可选天城（帝国 / 混沌）、美因茨和汾阳。另保留大和、武藏高校舰队选项。
 - 调用莱服自带模型，部分武器沿用原版。已做文件级切换测试，尚未逐舰进港验证。若闪退，请退出客户端后恢复之前版本。
 
@@ -52,13 +54,13 @@
 ### 使用方法
 
 1. **先解压**。右键点 ZIP，选择「全部解压」，放到游戏目录外可写的文件夹。不要在压缩包内直接运行。
-2. **双击 Start-LestaPorts.cmd**。让 CMD 和 LestaPorts-Choices-v2.5.exe 留在同一个文件夹，不要改名。黑色窗口是启动提示，助手打开后会自动关闭。
+2. **双击 Start-LestaPorts.cmd**。让 CMD 和 LestaPorts-Choices-v2.5.1.exe 留在同一个文件夹，不要改名。黑色窗口是启动提示，助手打开后会自动关闭。
 3. **勾选并安装**。先退出游戏，在「港口」或「AL 涂装」页勾选目标，点「安装所选港口」或「安装 / 完成」。选择包含 bin 文件夹的 Korabli 根目录，确认后等待安装完成。
 4. **卸载时只勾选要移除的项目**。退出游戏后点对应的卸载按钮，选择同一游戏目录。请保留助手生成的安装记录。
 
-**双击后没看到窗口？** 按 Alt + Tab 查找「打开文件 - 安全警告」。启动器 2.5 调用 Windows 打开助手 v2.5，等待主窗口响应。若启动失败，请保留命令行窗口中的错误信息。EXE 使用项目自签名证书，Windows 可能显示未知发布者。请先核对来源和校验值，无法确认时不要运行。无需关闭安全防护或添加根证书。
+**双击后没看到窗口？** 按 Alt + Tab 查找「打开文件 - 安全警告」。启动器 2.5.1 调用 Windows 打开助手 v2.5.1，等待主窗口响应。若启动失败，请保留命令行窗口中的错误信息。EXE 使用项目自签名证书，Windows 可能显示未知发布者。请先核对来源和校验值，无法确认时不要运行。无需关闭安全防护或添加根证书。
 
-[启动包 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.5.sha256) · [完整说明与源码](https://github.com/Victor-wyf1/Lesta-Ports#readme)
+[启动包 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Launcher-v2.5.1.sha256) · [完整说明与源码](https://github.com/Victor-wyf1/Lesta-Ports#readme)
 
 支持 Windows 64 位。14 个港口含设计师工台和碧蓝航线宿舍（静态版），AL 涂装可按 51 个船体编号选择。资源基于 8873943，尚未逐港逐舰实测。旧版 EXE 保留供回退。
 
@@ -68,7 +70,7 @@
 
 分段下载需要网络支持 HTTP Range。中断后可重新操作，未完成的临时片段不会保留。已有完整合集 ZIP 或原始分卷可放在助手旁复用。使用自选版后请勿用旧版整包卸载按钮管理单港。
 
-[单独 EXE 的 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.5.sha256) · [港口资源索引](Index.txt)
+[单独 EXE 的 SHA-256](https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/LestaPorts-Choices-v2.5.1.sha256) · [港口资源索引](Index.txt)
 
 发行版使用项目自签名证书，Windows 不会自动信任，可能提示未知发布者。签名证书指纹为 `3638321A23C44931868B9F9219553A0D28BEF65D`。请核对下载来源和 SHA-256。若无法确认来源，请勿运行。无需关闭防护或安装根证书。
 
@@ -99,5 +101,5 @@ AL 涂装只替换本地贴图，不会解锁舰船或账号物品。共 44 组�
 
 展开发行页 **Assets**。AL 请用上方新版助手安装，工台直接下载 DesignerTable-8873943.zip，宿舍下载 AzurDorm-Static-8873943.zip。合集下载 WG-12-Ports-8873943.zip.001 至 .030 全部 30 卷，放在同一目录，用 7-Zip 从 .001 合并为 ZIP。用 PowerShell 的 Get-FileHash 对照 [SHA256SUMS.txt](SHA256SUMS.txt)。退出游戏，解压 ZIP，将 res_mods 合并至 bin/当前最大版本号/。保留已有加载器，遇到冲突先停下。手动安装不生成助手卸载记录，请自行备份。
 
-在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成未签名的 LestaPorts-Choices-v2.5.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 、[Dorm.txt](Dorm.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
+在有 .NET Framework 4.8 的 Windows 64 位系统上下载并解压源码，双击 Build.cmd 可生成未签名的 LestaPorts-Choices-v2.5.1.exe。[Ports.cs](Ports.cs) 是助手源码。[Ports12.txt](Ports12.txt) 、[Table.txt](Table.txt) 、[Dorm.txt](Dorm.txt) 和 [AL.txt](AL.txt) 是卸载校验清单。安装工具源码采用 MIT 许可，游戏素材权利归原权利人所有。本项目与游戏官方无隶属关系。
 

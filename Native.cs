@@ -12,7 +12,7 @@ partial class Ports {
   Directory.CreateDirectory(w);
   string old=Safe(w,"previous"),stage=Safe(w,Guid.NewGuid().ToString("N"));
   bool active=Directory.Exists(live);
-  if(active&&(!File.Exists(Safe(live,"Main.py"))||File.ReadAllText(Safe(live,"Main.py"))!=Entry(s)||!NativeRows.Any(a=>a[0]==s&&File.ReadAllText(Safe(live,s+"/compile.info"))=="<content_info>"+a[2]+"</content_info>")))throw new IOException("已有手动修改 "+s);
+  if(active&&(!File.Exists(Safe(live,"Main.py"))||File.ReadAllText(Safe(live,"Main.py"))!=Entry(s)||!NativeRows.Concat(FileLines("Legacy25").Select(x=>x.Split('|'))).Any(a=>a[0]==s&&File.ReadAllText(Safe(live,s+"/compile.info"))=="<content_info>"+a[2]+"</content_info>")))throw new IOException("已有手动修改 "+s);
   string[] others=new[]{"AL_","LocalHSF_","Collab_"}.Select(p=>Safe(root,"PnFMods/"+p+s)).Where(Directory.Exists).ToArray();
   if(others.Length>1||others.Length>0&&(active||Directory.Exists(old)))throw new IOException("有多个冲突模组 "+s);
   if(restore&&!active)return;
@@ -63,3 +63,4 @@ partial class Ports {
   }
  }
 }
+
