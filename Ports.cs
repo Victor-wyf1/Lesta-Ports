@@ -8,10 +8,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly:System.Reflection.AssemblyVersion("2.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("2.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.3.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("2.3.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Lesta Ports Community Installer")]
-class Ports {
+partial class Ports {
  const string Link="https://github.com/Victor-wyf1/Lesta-Ports/releases/download/8873943/";
  const string Dorm="AzurDorm-Static-8873943.zip", AL="AL-All-8873943.zip", Pack="WG-12-Ports-8873943.zip", Table="DesignerTable-8873943.zip";
  const long Block=384L*1024*1024;
@@ -240,7 +240,7 @@ class Ports {
  static int Active(string root,Item[] items){
   int m=0;foreach(var x in items)if(x.MainFile&&File.Exists(Safe(root,x.path)))m|=x.mask;return m;
  }
- static void Change(string root,int mask,bool remove,int[] ships=null){
+ static void Change(string root,int mask,bool remove,int[] ships=null,bool legacyOnly=false){
   bool skin=ships!=null;
   if(mask<1||mask>4095)throw new IOException("请勾选港口");
   Closed();var items=skin?Skins():Catalog();int active=skin?1:Active(root,items),remaining=active & ~mask;
@@ -255,12 +255,14 @@ class Ports {
   }
   foreach(var x in items){
    if(remove){
+    if(legacyOnly&&!x.path.Contains("/gun/"))continue;
     if(skin&&!ships.Contains(x.mask))continue;
     if(!owned.Contains(x.line)||(x.mask&remaining)!=0||(remaining!=0&&(x.mask&mask)==0))continue;
     var p=Safe(root,x.path);
     if(!File.Exists(p)){owned.Remove(x.line);continue;}
     if(x.path=="PnFModsLoader.py"||Hash(p)!=x.line.Substring(0,64))continue;
    }else{
+    if(skin&&x.path.Contains("/gun/"))continue;
     if(skin?!ships.Contains(x.mask):((x.mask&mask)==0&&mask!=4095))continue;
     var p=Safe(root,x.path);
     if(File.Exists(p)){
@@ -295,11 +297,12 @@ class Ports {
   Console.WriteLine((remove?"已卸载":"已安装")+(skin?"所选涂装，处理 ":"所选港口，处理 ")+done.Count+" 个文件。");
  }
  static string[] shipsList="企业 大黄蜂 大黄蜂B 科罗拉多 马萨诸塞 衣阿华 奇尔沙治 巴尔的摩 克利夫兰 蒙彼利埃 不挠 胡德 伊丽莎白女王 纳尔逊 贝尔法斯特 海王星 柴郡 敦刻尔克 黎塞留 圣路易 俾斯麦 沙恩霍斯特 海因里希亲王 希佩尔 兴登堡 罗恩 施佩伯爵 埃吉尔 罗恩CLR 罗马 马可波罗 扎拉 戈里齐亚 瑞鹤 扶桑 吾妻 爱宕 爱宕B 吾妻B 岛风 朝潮 朝潮B 雪风 苏联 阿芙乐尔 恰巴耶夫 塔林 塔什干015 塔什干045 哈尔滨011 哈尔滨018".Split(' ');
+ static CheckBox independent;
  static CheckBox[] skins=new CheckBox[51];
  static int[] SelectedShips(){return Enumerable.Range(0,51).Where(i=>skins[i].Checked).ToArray();}
  static Item[] Skins(){return FileLines("SkinIndex").Select(x=>new Item(x)).ToArray();}
  static string Export(int[] ships){
-  var todo=Skins().Where(x=>ships.Contains(x.mask)).ToList();
+  var todo=Skins().Where(x=>ships.Contains(x.mask)&&!x.path.Contains("/gun/")).ToList();
   string stage=Path.Combine(cache,"AL-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);
   string zip=stage+".zip";
   try{
@@ -345,7 +348,22 @@ class Ports {
    if(name==Pack&&selection==0)return;
    if(cache.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("请把助手移到游戏目录外。");
    string msg=(remove?"卸载":"安装")+(name==AL?"AL 涂装 · "+String.Join("、",ships.Select(i=>shipsList[i])):name==Pack?String.Join("、",titles.Where((x,i)=>(selection&(1<<i))!=0)):"设计师工台")+"\n"+root;
-   if(!remove&&name==AL)msg+="\n仅处理勾选的船体。柴郡含炮塔徽标，信浓未启用。";
+   string sdk=null,wg=null;
+   string[] pending=name==AL?Pending(root):new string[0];
+   string[] plan=name==AL&&independent.Checked?Targets(ships).Where(s=>!File.Exists(Safe(Work(root),s+".installed"))).ToArray():new string[0];
+   if(pending.Length>0){
+    if(!pending.All(id=>Targets(ships).Contains(id)))throw new IOException("请重新勾选待处理舰船："+String.Join("、",pending));
+    msg=(remove?"取消全部待导出部件并保留船体":"已进港并退出后才能完成以下全部待安装部件")+"\n"+String.Join("、",pending)+"\n"+root;
+   }else if(!remove&&plan.Length>0){
+    if(version!="8873943")throw new IOException("独立部件只适用于 8873943。");
+    using(var dlg=new OpenFileDialog{Title="选择莱服 26.12 Content SDK 原始 ZIP",Filter="SDK|*.zip"}){
+     if(dlg.ShowDialog(win)!=DialogResult.OK)return;sdk=dlg.FileName;
+    }
+    using(var dlg=new FolderBrowserDialog{Description="选择 WG 13699633 游戏根目录（含 res_packages）",ShowNewFolderButton=false}){
+     if(dlg.ShowDialog(win)!=DialogResult.OK)return;wg=dlg.SelectedPath;
+    }
+    msg+="\n将先安装船体，再准备独立部件。进港退出后再次点击安装 / 完成。";
+   }
    if(!remove&&version!="8873943")msg+="\n资源仅针对 8873943，当前版本未验证，有闪退风险。";
    if(MessageBox.Show(win,msg+"\n确认继续？","确认操作",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
    busy=true;busyTabs.Enabled=false;status.Text="正在校验文件，请稍候…";
@@ -371,7 +389,23 @@ class Ports {
         Directory.CreateDirectory(root);Install(root,package,file);
        }else Console.WriteLine(title+"已有安装记录，已跳过。");
       }
-     }else if(name==AL)Change(root,1,remove,ships);else if(remove)Remove(root,name);
+     }else if(name==AL){
+      if(pending.Length>0){
+       Finish(root,pending,remove);Console.WriteLine(remove?"已取消准备，船体仍保留。":"独立部件已安装，请重启游戏。");
+      }else{
+       if(!remove&&plan.Length>0){
+        if(Hash(sdk)!=sdkHash||!Directory.Exists(Path.Combine(wg,"res_packages")))throw new IOException("请核对 SDK 压缩包和 WG 根目录。");
+        foreach(var id in plan)if(Directory.Exists(Mod(root,id)))throw new IOException("已有独立模组，未覆盖 "+id);
+       }
+       if(remove)UninstallParts(root,Targets(ships));
+       Change(root,1,remove,ships);
+       if(!remove&&plan.Length>0){
+        Prepare(root,plan,wg,sdk);
+        Change(root,1,true,ships,true);
+        Console.WriteLine("已准备。启动莱服进入港口，退出游戏，再勾选原舰船点「安装 / 完成」。");
+       }
+      }
+     }else if(remove)Remove(root,name);
      else{
       string zip=Download(name);Closed();
       if(build!=SelectBuild(dir))throw new IOException("客户端版本发生变化，请重试。");
@@ -401,11 +435,11 @@ class Ports {
   Form splash=null;
   try{
    bool first;
-   using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\VictorWyf1.LestaPorts.Choices.2.2",out first)){
+   using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\VictorWyf1.LestaPorts.Choices.2.3",out first)){
     if(!first){wake.Set();return;}
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
     Application.EnableVisualStyles();
-    splash=new Window{Text="莱服港口助手 v2.2",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
+    splash=new Window{Text="莱服港口助手 v2.3",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
     splash.Controls.Add(new Label{Text="正在加载港口与 AL 涂装清单…",Left=22,Top=22,Width=334,Height=38,Font=new System.Drawing.Font("Microsoft YaHei UI",12)});
     splash.Controls.Add(new ProgressBar{Left=22,Top=71,Width=326,Height=8,Style=ProgressBarStyle.Marquee});
     splash.Show();splash.Refresh();
@@ -416,7 +450,7 @@ class Ports {
    }
   }catch(Exception e){
    if(splash!=null&&!splash.IsDisposed)splash.Dispose();
-   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.2 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
+   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.3 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
   }finally{if(splash!=null&&!splash.IsDisposed)splash.Dispose();}
  }
  static void StartAssistant(Form splash,Timer timer){
@@ -424,7 +458,7 @@ class Ports {
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
    var navy=System.Drawing.Color.FromArgb(27,52,78);
    var blue=System.Drawing.Color.FromArgb(15,99,158);
-   win=new Window{Text="莱服港口助手 v2.2 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
+   win=new Window{Text="莱服港口助手 v2.3 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
    var tabs=new TabControl{Left=8,Top=8,Width=628,Height=530};
    var tab=new TabPage("  港口  ·  14  "){BackColor=win.BackColor};
    var alTab=new TabPage("  AL 涂装  ·  51  "){BackColor=win.BackColor};
@@ -449,18 +483,19 @@ class Ports {
    Btn("卸载所选港口",310,318,280,()=>RunAction(2));
    bar.Controls.Add(new Label{Text="未勾选的港口保持原状。共享资源只安装一次。\n单港大小为估算值。碧蓝航线宿舍使用静态版，禁用动画，不含音乐补丁。",Left=22,Top=386,Width=558,Height=76});
    bar=new Panel{Dock=DockStyle.Fill,BackColor=win.BackColor};alTab.Controls.Add(bar);
-   var n=new Label{Left=18,Top=17,Width=310,Height=30,Text="已选 0 / 51 个船体"};
+   var n=new Label{Left=18,Top=17,Width=155,Height=30,Text="已选 0 / 51 个船体"};
    bar.Controls.Add(n);
+   independent=new CheckBox{Left=175,Top=10,Width=212,Height=30,Text="◆ 独立部件（需 WG）",Checked=true};bar.Controls.Add(independent);
    Btn("全选",395,7,94,()=>{foreach(var b in skins)b.Checked=true;});Btn("清空",499,7,94,()=>{foreach(var b in skins)b.Checked=false;});
    var scroll=new Panel{Left=15,Top=52,Width=590,Height=378,AutoScroll=true,BackColor=System.Drawing.Color.White};bar.Controls.Add(scroll);
    for(int i=0;i<51;i++){
-    var box=new CheckBox{Left=9+i/17*183,Top=4+i%17*30,Width=180,Height=29,Text=shipsList[i],BackColor=scroll.BackColor};
+    var box=new CheckBox{Left=9+i/17*183,Top=4+i%17*30,Width=180,Height=29,Text=shipsList[i]+(Targets(new[]{i}).Length>0?" ◆":""),BackColor=scroll.BackColor};
     skins[i]=box;scroll.Controls.Add(box);
     box.CheckedChanged+=(sender,args)=>n.Text="已选 "+SelectedShips().Length+" / 51 个船体";
    }
-   var add=Btn("安装所选涂装",14,444,185,()=>RunAction(5));add.BackColor=blue;add.ForeColor=System.Drawing.Color.White;
-   Btn("卸载所选涂装",209,444,185,()=>RunAction(6));
-   var download=Btn("仅下载所选 ZIP",404,444,190,()=>{});
+   var add=Btn("安装 / 完成",14,444,185,()=>RunAction(5));add.BackColor=blue;add.ForeColor=System.Drawing.Color.White;
+   Btn("卸载 / 取消准备",209,444,185,()=>RunAction(6));
+   var download=Btn("仅导出船体 ZIP",404,444,190,()=>{});
    bar=portsPanel;busyTabs=tabs;
    download.Click+=async (sender,args)=>{
     var chosen=SelectedShips();if(chosen.Length==0){status.Text="请先勾选舰船。";return;}
@@ -471,7 +506,7 @@ class Ports {
     }catch(Exception ex){status.Text="下载失败。"+ex.Message;MessageBox.Show(win,ex.Message,"下载失败");}
     finally{busy=false;busyTabs.Enabled=true;}
    };
-   status=new Label{Left=17,Top=546,Width=610,Height=63,Text="请先退出游戏。勾选需要的港口或涂装，再选择安装或卸载。\n安装与卸载只处理选中项。手动安装的文件不会被接管。"};
+   status=new Label{Left=17,Top=546,Width=610,Height=63,Text="请先退出游戏。勾选需要的港口或涂装，再选择安装或卸载。\n◆ 独立部件需 WG 和 SDK。进港退出后再点安装，处理全部待办。"};
    win.Controls.Add(status);Console.SetOut(new Report());
    win.FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show(win,"任务进行中，请等待当前操作结束。");}};
    win.Shown+=(s,e)=>{splash.Dispose();FocusAssistant();timer.Start();};
