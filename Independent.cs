@@ -36,7 +36,7 @@ partial class Ports {
  }
  const string sdkHash="c3410264afc486d03b4861c9ab5d946d79f3bac1cab73944d572adb724754feb";
  static string Entry(string s){return "API_VERSION = 'API_v1.0'\nSHIP_NAME = '"+s+"'\ncontentSdk.registerShipMod(SHIP_NAME)\n";}
- static string ExportCode(string[] ships){return "API_VERSION = 'API_v1.0'\n"+String.Concat(ships.Select(s=>"contentSdk.extractSources('AL_"+s+"', '"+s+"')\n"));}
+ static string ExportCode(string[] ships){return "API_VERSION = 'API_v1.0'\n"+String.Concat(ships.Select(s=>"contentSdk.extractSources('"+Prefix(s)+s+"', '"+s+"')\n"));}
  static void WriteNew(string p,byte[] data){
   Directory.CreateDirectory(Path.GetDirectoryName(p));
   using(var f=new FileStream(p,FileMode.CreateNew))f.Write(data,0,data.Length);
@@ -49,7 +49,7 @@ partial class Ports {
   if(a.Length==0||a.Except(Parts.Select(x=>x[1])).Any())throw new IOException("独立部件记录异常");
   return a;
  }
- static string Mod(string root,string s){return Safe(root,"PnFMods/AL_"+s);}
+ static string Mod(string root,string s){return Safe(root,"PnFMods/"+Prefix(s)+s);}
  static void Prepare(string root,string[] ships,string wg,string sdk){
   if(Hash(sdk)!=sdkHash)throw new IOException("需要莱服 26.12 原版 Content SDK ZIP，校验未通过。");
   string w=Work(root),loader=Safe(root,"PnFModsLoader.py");
@@ -94,6 +94,7 @@ partial class Ports {
     string p=Safe(dir,s+"/"+a[2]);File.Copy(Safe(stage,s+"/"+a[2]),p,true);
     if(Hash(p)!=a[3])throw new IOException("写入校验失败 "+p);
    }
+   if(s=="ASB017_Montana_1945")TintBA(dir);
    if(!File.Exists(main))WriteNew(main,Encoding.ASCII.GetBytes(Entry(s)));
    File.WriteAllText(Safe(w,s+".installed"),s);
   }

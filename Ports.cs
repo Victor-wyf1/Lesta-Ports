@@ -439,7 +439,7 @@ partial class Ports {
     if(!first){wake.Set();return;}
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
     Application.EnableVisualStyles();
-    splash=new Window{Text="莱服港口助手 v2.3",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
+    splash=new Window{Text="莱服港口助手 v2.4",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,ControlBox=false,TopMost=true,ClientSize=new System.Drawing.Size(370,105),BackColor=System.Drawing.Color.White};
     splash.Controls.Add(new Label{Text="正在加载港口与 AL 涂装清单…",Left=22,Top=22,Width=334,Height=38,Font=new System.Drawing.Font("Microsoft YaHei UI",12)});
     splash.Controls.Add(new ProgressBar{Left=22,Top=71,Width=326,Height=8,Style=ProgressBarStyle.Marquee});
     splash.Show();splash.Refresh();
@@ -450,7 +450,7 @@ partial class Ports {
    }
   }catch(Exception e){
    if(splash!=null&&!splash.IsDisposed)splash.Dispose();
-   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.3 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
+   MessageBox.Show("助手未能正常运行。请记录以下信息："+Environment.NewLine+e.GetBaseException().Message+Environment.NewLine+e.GetBaseException().GetType().Name,"莱服港口助手 v2.4 · 运行错误",MessageBoxButtons.OK,MessageBoxIcon.Error,MessageBoxDefaultButton.Button1,MessageBoxOptions.DefaultDesktopOnly);
   }finally{if(splash!=null&&!splash.IsDisposed)splash.Dispose();}
  }
  static void StartAssistant(Form splash,Timer timer){
@@ -458,7 +458,7 @@ partial class Ports {
    foreach(string line in FileLines("Checksums"))hashes.Add(line.Substring(66),line.Substring(0,64));
    var navy=System.Drawing.Color.FromArgb(27,52,78);
    var blue=System.Drawing.Color.FromArgb(15,99,158);
-   win=new Window{Text="莱服港口助手 v2.3 · 港口与 AL 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
+   win=new Window{Text="莱服港口助手 v2.4 · 港口与 AL / BA 自选",StartPosition=FormStartPosition.CenterScreen,Font=new System.Drawing.Font("Microsoft YaHei UI",10),ClientSize=new System.Drawing.Size(644,614),MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=System.Drawing.Color.FromArgb(244,248,252),ForeColor=navy};
    var tabs=new TabControl{Left=8,Top=8,Width=628,Height=530};
    var tab=new TabPage("  港口  ·  14  "){BackColor=win.BackColor};
    var alTab=new TabPage("  AL 涂装  ·  51  "){BackColor=win.BackColor};
@@ -496,7 +496,7 @@ partial class Ports {
    var add=Btn("安装 / 完成",14,444,185,()=>RunAction(5));add.BackColor=blue;add.ForeColor=System.Drawing.Color.White;
    Btn("卸载 / 取消准备",209,444,185,()=>RunAction(6));
    var download=Btn("仅导出船体 ZIP",404,444,190,()=>{});
-   bar=portsPanel;busyTabs=tabs;
+   AddBA(tabs);bar=portsPanel;busyTabs=tabs;
    download.Click+=async (sender,args)=>{
     var chosen=SelectedShips();if(chosen.Length==0){status.Text="请先勾选舰船。";return;}
     busy=true;busyTabs.Enabled=false;status.Text="正在获取 AL 涂装…";
